@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>나만의 공부방</title>
+<meta name="claude:search" content="A 3D study room you look around in: a desk with planner, calendar, devotional notebook and timer in front, a turntable with LPs on the left, a bookshelf of study books on the right and a city window behind. A student taps objects to plan the day, track time, open lectures or PDFs and play sounds. Warm illustrated look, in Korean, like a Cyworld mini room.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b2b29">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="공부방">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="room" aria-label="내 공부방. 좌우로 밀면 시선을 돌릴 수 있어요."></canvas>
+<div id="tags"></div>
+<header id="top"><div><h1 id="rname">나만의 공부방</h1><p id="rdate"></p></div><button id="dday" data-p="calendar" aria-label="달력 열기"></button></header>
+<button class="edge l" data-turn="1" aria-label="왼쪽으로 돌아보기"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button class="edge r" data-turn="-1" aria-label="오른쪽으로 돌아보기"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+<footer id="bottom">
+  <section id="now" aria-live="off"></section>
+  <nav id="views" aria-label="시선"><button data-view="lp">LP</button><button data-view="desk">책상</button><button data-view="shelf">책장</button><button data-view="back">창문</button><button data-p="settings" aria-label="설정" class="gear"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></button></nav>
+</footer>
+<div id="veil" hidden></div>
+<section id="sheet" role="dialog" aria-modal="true" aria-labelledby="stitle" tabindex="-1" hidden></section>
+<section id="reader" role="dialog" aria-modal="true" aria-label="파일 보기" tabindex="-1" hidden></section>
+<div id="toast" role="status"></div>
+<noscript>이 방은 자바스크립트가 켜져 있어야 열려요.</noscript>
+<script src="vendor/three.js"></script>
+<script src="store.js"></script>
+<script src="audio.js"></script>
+<script src="city.js"></script>
+<script src="room.js"></script>
+<script src="panels.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
