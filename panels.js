@@ -14,6 +14,7 @@ const Panels = (() => {
   const btn = (t, a, c = '', o = '') => `<button class="btn ${c}" data-a="${a}" ${o}>${t}</button>`;
   const del = (list, id, name) => `<button class="del" data-a="del" data-l="${list}" data-i="${id}" aria-label="${esc(name)} 지우기">${X}</button>`;
   const fileBtn = (t, a, acc, o = '') => `<label class="btn file">${t}<input type="file" id="u-${a}" data-u="${a}" accept="${acc}" ${o}></label>`;
+  const HOWLINK = '<p class="hint gap2">Apple Music 앱에서 앨범을 열고 공유(Share), 링크 복사(Copy Link)를 누른 뒤 여기에 붙여 넣어요.</p>';
   const canCut = l => !PREVIEW && l.kind === 'apple' && !!S.apple.play && !!albumOf(l);
   const go = u => { const a = document.createElement('a'); a.href = u; document.body.append(a); a.click(); a.remove(); };
   const kdate = k => { const d = fromKey(k); return `${d.getMonth() + 1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`; };
@@ -83,7 +84,9 @@ const Panels = (() => {
     },
     lpcard: {
       small: 1, title: () => S.lps.find(l => l.id === arg.id)?.title || 'LP', html() {
-        const l = S.lps.find(l => l.id === arg.id); return `<p class="hint">${esc(l.artist)}</p>${canCut(l) ? `<a class="btn go big gap2" id="cut" href="${esc(shortcut(S.apple.play, albumOf(l)))}">이 앨범 재생하기</a><p class="hint gap2">음악이 나오면 왼쪽 위의 돌아가기를 눌러 방으로 와요. 판은 계속 돌고 있어요.</p>` : PREVIEW ? '<p class="hint gap2">이 미리보기에서는 단축어를 열 수 없어요. 앱을 전용 주소로 옮기면 LP를 누를 때 바로 재생돼요.</p>' : ''}<div class="row gap2">${btn('바로 재생 준비하기', 'open', '', 'data-p="applesetup"')}</div>${l.url && safeUrl(l.url) ? link(l.url, 'Apple Music에서 앨범 열기', `btn big gap2${canCut(l) ? '' : ' go'}`) : ''}<div class="gap2">${lpFields(S.lps.indexOf(l))}</div>`;
+        const l = S.lps.find(l => l.id === arg.id);
+        if (l.kind === 'embed') return `<p class="hint">${esc(l.artist)}</p>${embedUrl(l.url) ? btn('방 안에서 틀기', 'lp', 'go big gap2', `data-i="${l.id}"`) : '<p class="gap2"><b>앨범 주소를 넣으면 방 안에서 틀 수 있어요.</b></p>'}<div class="gap2">${lpFields(S.lps.indexOf(l))}</div>`;
+        return `<p class="hint">${esc(l.artist)}</p>${canCut(l) ? `<a class="btn go big gap2" id="cut" href="${esc(shortcut(S.apple.play, albumOf(l)))}">이 앨범 재생하기</a><p class="hint gap2">음악이 나오면 왼쪽 위의 돌아가기를 눌러 방으로 와요. 판은 계속 돌고 있어요.</p>` : PREVIEW ? '<p class="hint gap2">이 미리보기에서는 단축어를 열 수 없어요. 앱을 전용 주소로 옮기면 LP를 누를 때 바로 재생돼요.</p>' : ''}<div class="row gap2">${btn('바로 재생 준비하기', 'open', '', 'data-p="applesetup"')}</div>${l.url && safeUrl(l.url) ? link(l.url, 'Apple Music에서 앨범 열기', `btn big gap2${canCut(l) ? '' : ' go'}`) : ''}<div class="gap2">${lpFields(S.lps.indexOf(l))}</div>`;
       }
     },
     applesetup: {
@@ -131,7 +134,7 @@ const Panels = (() => {
     ends.forEach(x => { x.a = clock(mins(x.a) + by); x.b = clock(mins(x.b) + by); }); if (end === 'b') t.b = clock(v);
   }
   const linkEdit = () => S.links.map((l, i) => row(inp(`links.${i}.name`, 'placeholder="이름" aria-label="이름" style="flex:1"'), inp(`links.${i}.url`, 'placeholder="주소" aria-label="주소" inputmode="url" autocapitalize="off" style="flex:2"'), del('links', l.id, l.name))).join('') + `<div class="gap2">${btn('바로가기 추가', 'add', '', 'data-l="links"')}</div><p class="hint gap2">사이트는 주소를 그대로 넣어요. 아이패드 앱은 단축어 앱에서 앱 열기 단축어를 만든 뒤 shortcuts://run-shortcut?name=단축어이름 으로 넣으면 열려요.</p>`;
-  const lpFields = i => { const l = S.lps[i], p = `lps.${i}.`; return `<div class="two">${field('앨범 이름', p + 'title')}${field('가수', p + 'artist')}</div>${l.kind === 'synth' ? '' : `<label class="f gap2">소리 내는 방법${sel(p + 'kind', [['apple', 'Apple Music 앨범'], ['file', '내 음악 파일']]).replace('data-b', 'data-re data-b')}</label>${l.kind === 'file' ? `<div class="row gap2">${fileBtn(l.file ? '음악 바꾸기' : '음악 파일 고르기', 'music', 'audio/*,.mp3,.m4a,.aac,.wav', `data-i="${l.id}"`)}<span class="hint">${esc(l.fileName || '')}</span></div>` : `<div class="gap2">${field('보관함에 보이는 이름이 다르면', p + 'album', 'placeholder="비우면 앨범 이름으로 찾아요"')}</div><div class="gap2">${field('앨범 주소 (없어도 돼요)', p + 'url', 'placeholder="https://music.apple.com/" inputmode="url" autocapitalize="off"')}</div>`}`}<div class="row gap2">${fileBtn('재킷 사진 넣기', 'cover', 'image/*', `data-i="${l.id}"`)}<button class="btn" data-a="del" data-l="lps" data-i="${l.id}">이 LP 빼기</button></div>`; };
+  const lpFields = i => { const l = S.lps[i], p = `lps.${i}.`; return `<div class="two">${field('앨범 이름', p + 'title')}${field('가수', p + 'artist')}</div>${l.kind === 'synth' ? '' : `<label class="f gap2">소리 내는 방법${sel(p + 'kind', [['apple', 'Apple Music 앱에서 재생 (단축어)'], ['embed', 'Apple Music 방 안에서 재생 (시험 중)'], ['file', '내 음악 파일']]).replace('data-b', 'data-re data-b')}</label>${l.kind === 'file' ? `<div class="row gap2">${fileBtn(l.file ? '음악 바꾸기' : '음악 파일 고르기', 'music', 'audio/*,.mp3,.m4a,.aac,.wav', `data-i="${l.id}"`)}<span class="hint">${esc(l.fileName || '')}</span></div>` : l.kind === 'embed' ? `<div class="gap2">${field('앨범 주소', p + 'url', 'placeholder="https://music.apple.com/" inputmode="url" autocapitalize="off" data-re')}</div>${l.url && !embedUrl(l.url) ? '<p class="bad gap2">이 주소로는 틀 수 없어요. 앨범이나 플레이리스트의 공유 링크를 넣어 주세요.</p>' : HOWLINK}` : `<div class="gap2">${field('보관함에 보이는 이름이 다르면', p + 'album', 'placeholder="비우면 앨범 이름으로 찾아요"')}</div><div class="gap2">${field('앨범 주소 (없어도 돼요)', p + 'url', 'placeholder="https://music.apple.com/" inputmode="url" autocapitalize="off"')}</div>`}`}<div class="row gap2">${fileBtn('재킷 사진 넣기', 'cover', 'image/*', `data-i="${l.id}"`)}<button class="btn" data-a="del" data-l="lps" data-i="${l.id}">이 LP 빼기</button></div>`; };
   const lpEdit = () => S.lps.map((l, i) => l.kind === 'synth' ? '' : `<div class="item">${lpFields(i)}</div>`).join('') + `<div class="row gap2">${btn('앨범 추가', 'add', 'deep', 'data-l="lps"')}${btn('Apple Music 바로 재생 준비', 'open', '', 'data-p="applesetup"')}</div>`;
   const cityEdit = () => {
     const w = S.window, t = z => { try { return new Intl.DateTimeFormat('ko-KR', { timeZone: z, hour: 'numeric', minute: '2-digit' }).format(new Date()); } catch { return ''; } };
@@ -244,11 +247,30 @@ const Panels = (() => {
   $('veil').addEventListener('click', close);
   sheet.addEventListener('keydown', e => { if (e.key === 'Tab') { const f = [...sheet.querySelectorAll('button,input,select,textarea,a[href]')].filter(x => !x.disabled); if (!f.length) return; if (e.shiftKey && (document.activeElement === f[0] || document.activeElement === sheet)) { e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); } } });
 
-  function play(l) { Sound.stop(); Sound.wake(l.kind); Room.look('lp'); Room.playLP(l, () => {
-    Sound.needle(); if (l.kind !== 'apple') return Sound.start(l);
+  // 방 안 Apple Music 플레이어. 작게 줄여도 음악이 이어지도록 iframe은 지우거나 옮기지 않고 숨기기만 한다.
+  const Player = (() => {
+    const el = document.createElement('section'); el.id = 'player'; el.hidden = true; el.setAttribute('aria-label', '방 안 Apple Music 플레이어'); $('veil').before(el);
+    const mini = on => { el.classList.toggle('mini', on); const b = el.querySelector('[data-m=mini]'), f = el.querySelector('.pl'); b.textContent = on ? '펼치기' : '작게'; b.setAttribute('aria-expanded', !on); f.inert = on; };
+    el.addEventListener('click', e => { const m = e.target.closest('[data-m]')?.dataset.m; if (m === 'mini') mini(!el.classList.contains('mini')); else if (m === 'stop') stopLP(); });
+    return {
+      open(l) {
+        el.innerHTML = `<header><b>${esc(l.title)}</b><button class="btn" data-m="mini"></button><button class="btn" data-m="stop">끄기</button></header><div class="pl"><iframe title="Apple Music ${esc(l.title)}" allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation" src="${esc(embedUrl(l.url))}"></iframe><p class="hint">재생 버튼을 눌러 주세요. 30초만 나오면 플레이어 안에서 로그인해요.</p></div>`;
+        el.hidden = false; mini(false);
+      },
+      close() { el.hidden = true; el.innerHTML = ''; }
+    };
+  })();
+  function play(l) {
+    if (l.kind === 'embed') {
+      if (!embedUrl(l.url)) return open('lpcard', { id: l.id });
+      if (PREVIEW) return toast('이 미리보기에서는 방 안 플레이어를 열 수 없어요. 홈 화면의 공부방에서 눌러 주세요.');
+      if (!navigator.onLine) return toast('인터넷이 연결되어야 Apple Music을 틀 수 있어요.');
+    }
+    Player.close(); Sound.stop(); Sound.wake(l.kind); Room.look('lp'); Room.playLP(l, () => {
+    Sound.needle(); if (l.kind === 'embed') return Player.open(l); if (l.kind !== 'apple') return Sound.start(l);
     open('lpcard', { id: l.id }); if (canCut(l) && S.apple.auto) go(shortcut(S.apple.play, albumOf(l)));       // 넘어가지 못하면 카드의 재생 버튼을 누르면 된다
   }); }
-  function stopLP() { const l = S.lps.find(l => l.id === Room.playing); if (l?.kind === 'apple' && S.apple.stop && !PREVIEW) go(shortcut(S.apple.stop)); Sound.stop(); Room.stopLP(); }
+  function stopLP() { const l = S.lps.find(l => l.id === Room.playing); if (l?.kind === 'apple' && S.apple.stop && !PREVIEW) go(shortcut(S.apple.stop)); Player.close(); Sound.stop(); Room.stopLP(); }
   function tapBook(id) {
     const b = book(id); Room.pull(id); if (S.room.openDirect && b.kind === 'file' && b.file) { open('book', { id }); return Reader.open(b); }
     open('book', { id }); if (S.room.openDirect && b.kind !== 'file' && safeUrl(b.url)) $('golink')?.click();
