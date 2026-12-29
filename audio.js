@@ -35,11 +35,12 @@ const Sound = (() => {
   // 아이패드는 손가락으로 누른 순간에만 소리를 허락하므로 먼저 깨워 둔다.
   // Apple Music과 함께 들을 때는 섞이게(ambient), 방에서 직접 틀 때는 무음 모드에서도 들리게(playback) 한다.
   function wake(kind) {
-    try { if (navigator.audioSession) navigator.audioSession.type = kind === 'apple' ? 'ambient' : 'playback'; } catch { }
+    // 방 안 플레이어(embed)는 애플 쪽 화면이 직접 소리를 내므로 기기에 맡긴다(auto).
+    try { if (navigator.audioSession) navigator.audioSession.type = { apple: 'ambient', embed: 'auto' }[kind] || 'playback'; } catch { }
     ctx ||= new (window.AudioContext || window.webkitAudioContext)();
     if (!master) { master = ctx.createGain(); master.connect(ctx.destination); }
     master.gain.value = S.volume; ctx.resume?.().catch(() => {});
-    if (kind === 'apple') return;          // 여기서 소리를 재생하면 Apple Music이 멈출 수 있다
+    if (kind === 'apple' || kind === 'embed') return;          // 여기서 소리를 재생하면 Apple Music이 멈출 수 있다
     el.src = silent; el.play().catch(() => {});
   }
   function stop() { token++; live.forEach(l => l.stop()); live = []; crack?.stop(); crack = null; el.pause(); if (el.src.startsWith('blob:')) URL.revokeObjectURL(el.src); el.removeAttribute('src'); }

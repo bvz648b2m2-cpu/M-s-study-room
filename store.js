@@ -133,6 +133,13 @@ function safeUrl(u) {
 // 단축어 하나에 앨범 이름을 넘겨 재생한다: shortcuts://run-shortcut?name=…&input=text&text=…
 const shortcut = (name, text) => name ? `shortcuts://run-shortcut?name=${encodeURIComponent(name)}${text ? `&input=text&text=${encodeURIComponent(text)}` : ''}` : '';
 const albumOf = l => (l.album || l.title || '').trim();
+// 공유로 복사한 Apple Music 주소에서 방 안 플레이어 주소를 만든다. 넣을 수 없는 주소면 빈 글자를 준다.
+function embedUrl(u) {
+  const m = /https?:\/\/(?:embed\.|geo\.|beta\.)?music\.apple\.com\/((?:[a-z]{2}\/)?(?:album|playlist|song)\/[^\s"'<>?#]+)(?:\?([^\s"'<>#]*))?/i.exec(String(u || ''));
+  if (!m) return '';
+  const i = new URLSearchParams((m[2] || '').replace(/&amp;/g, '&')).get('i');
+  return `https://embed.music.apple.com/${m[1]}?theme=light${/^\d+$/.test(i || '') ? `&i=${i}` : ''}`;
+}
 const isWeb = u => /^https?:/i.test(u);
 let toastT;
 function toast(m) { const e = document.getElementById('toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 3200); }
